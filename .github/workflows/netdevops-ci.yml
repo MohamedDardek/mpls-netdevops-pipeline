@@ -26,7 +26,8 @@ jobs:
           pip install -r requirements.txt
 
       - name: Stage 1 — Lint YAML Source-of-Truth
-        run: yamllint -d "{extends: relaxed, rules: {line-length: {max: 140}}}" inventory/ host_vars/ config.yaml
+        run: |
+          yamllint -d "{extends: relaxed, rules: {line-length: {max: 140}}}" inventory/ host_vars/ config.yaml
 
       - name: Stage 2 — Validate Pydantic Data Models & IP Uniqueness
         run: python scripts/validate_sot.py
