@@ -1,0 +1,13 @@
+core_rr:
+  platform: iosxe
+  data:
+    role: core_rr
+    netmiko_type: cisco_xe
+    template: core_rr.j2
+
+provider_edge:
+  platform: ios
+  data:
+    role: provider_edge
+    netmiko_type: cisco_ios
+    template: provider_edge.j2

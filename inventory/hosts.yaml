@@ -1,0 +1,29 @@
+core1:
+  hostname: 192.168.133.11
+  groups:
+    - core_rr
+
+core2:
+  hostname: 192.168.133.12
+  groups:
+    - core_rr
+
+core3:
+  hostname: 192.168.133.13
+  groups:
+    - core_rr
+
+pea1:
+  hostname: 192.168.133.21
+  groups:
+    - provider_edge
+
+peb1:
+  hostname: 192.168.133.22
+  groups:
+    - provider_edge
+
+pec1:
+  hostname: 192.168.133.23
+  groups:
+    - provider_edge

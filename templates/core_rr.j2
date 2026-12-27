@@ -1,0 +1,52 @@
+{% include 'base.j2' %}
+
+interface Loopback0
+ ip address {{ loopback0 }} 255.255.255.255
+ no shutdown
+exit
+!
+{% for intf in interfaces %}
+interface {{ intf.name }}
+ description {{ intf.description }}
+ ip address {{ intf.ip }} {{ intf.mask }}
+{% if intf.ospf_p2p %}
+ ip ospf network point-to-point
+{% endif %}
+{% if intf.mpls %}
+ mpls ip
+{% endif %}
+ no shutdown
+exit
+!
+{% endfor %}
+router ospf {{ ospf.process_id }}
+ router-id {{ ospf.router_id }}
+ passive-interface default
+{% for intf in interfaces %}
+ no passive-interface {{ intf.name }}
+{% endfor %}
+{% for net in ospf.networks %}
+ network {{ net.prefix }} {{ net.wildcard }} area {{ net.area }}
+{% endfor %}
+exit
+!
+mpls ldp router-id Loopback0 force
+!
+router bgp {{ asn }}
+ bgp router-id {{ bgp.router_id }}
+ bgp log-neighbor-changes
+ no bgp default ipv4-unicast
+{% for peer in bgp.ibgp_peers %}
+ neighbor {{ peer.ip }} remote-as {{ peer.remote_as }}
+ neighbor {{ peer.ip }} update-source Loopback0
+{% endfor %}
+ address-family vpnv4
+{% for peer in bgp.ibgp_peers %}
+  neighbor {{ peer.ip }} activate
+  neighbor {{ peer.ip }} send-community {{ peer.send_community }}
+{% if peer.rr_client %}
+  neighbor {{ peer.ip }} route-reflector-client
+{% endif %}
+{% endfor %}
+ exit-address-family
+exit

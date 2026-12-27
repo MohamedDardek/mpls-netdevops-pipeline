@@ -1,0 +1,50 @@
+hostname: "PE-B1"
+role: "provider_edge"
+mgmt_ip: "192.168.133.22"
+mgmt_interface: "FastEthernet2/0"
+loopback0: "10.1.1.2"
+asn: 65000
+ospf:
+  process_id: 1
+  router_id: "10.1.1.2"
+  passive_interfaces:
+    - "Loopback0"
+  networks:
+    - prefix: "10.1.1.2"
+      wildcard: "0.0.0.0"
+      area: 0
+    - prefix: "10.0.2.0"
+      wildcard: "0.0.0.3"
+      area: 0
+vrfs:
+  - name: "ENTERPRISE-B"
+    rd: "65000:200"
+    rt_export:
+      - "65000:200"
+    rt_import:
+      - "65000:100"
+      - "65000:200"
+      - "65000:300"
+    ce_neighbor_ip: "192.168.2.2"
+    ce_remote_as: 65002
+interfaces:
+  - name: "FastEthernet0/0"
+    description: "To-CORE2"
+    ip: "10.0.2.2"
+    mask: "255.255.255.252"
+    ospf_p2p: true
+    mpls: true
+  - name: "FastEthernet1/0"
+    description: "To-CEB1-VRF"
+    ip: "192.168.2.1"
+    mask: "255.255.255.252"
+    ospf_p2p: false
+    mpls: false
+    vrf: "ENTERPRISE-B"
+bgp:
+  router_id: "10.1.1.2"
+  ibgp_peers:
+    - ip: "2.2.2.2"
+      remote_as: 65000
+      send_community: "extended"
+      rr_client: false

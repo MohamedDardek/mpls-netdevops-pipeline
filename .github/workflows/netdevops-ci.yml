@@ -1,0 +1,44 @@
+name: NetDevOps MPLS CI Pipeline
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  validate-render-test:
+    name: Validate SoT, Render Golden Configs & Compliance Audit
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install NetDevOps dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Stage 1 — Lint YAML Source-of-Truth
+        run: yamllint -d "{extends: relaxed, rules: {line-length: {max: 140}}}" inventory/ host_vars/ config.yaml
+
+      - name: Stage 2 — Validate Pydantic Data Models & IP Uniqueness
+        run: python scripts/validate_sot.py
+
+      - name: Stage 3 — Render Cisco IOS / IOS-XE Jinja2 Templates
+        run: python scripts/render_configs.py
+
+      - name: Stage 4 — Run Policy-as-Code Compliance Suite (pytest)
+        run: pytest tests/test_ci_compliance.py -v
+
+      - name: Stage 5 — Upload Rendered Golden Config Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: rendered-mpls-golden-configs
+          path: rendered_configs/*.cfg
